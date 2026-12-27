@@ -92,28 +92,95 @@ L'onglet **« Un lot de cas »** traite un fichier CSV entier ; un exemple de 17
 
 ### Site web académique (Flask)
 
-Le site web présente le projet, propose une démonstration interactive et la page de validation. Il réutilise le modèle et les explications de `src/explication.py` ; il n'enregistre aucune donnée saisie.
+Le site présente le projet, sa démonstration interactive et sa validation. Il réutilise les modèles fournis et les explications de `src/explication.py`. Il fonctionne localement, sans compte, et n'enregistre pas les mesures saisies. Il n'est pas nécessaire d'exécuter le notebook avant de le démarrer.
+
+#### Méthode recommandée : lanceur automatique
+
+Le lanceur vérifie Python 3.12, crée `2_Code/.venv` si nécessaire, installe ou complète les dépendances de `requirements.txt`, démarre Flask, attend que le site réponde, puis ouvre le navigateur. Au premier lancement, l'installation des bibliothèques peut prendre plusieurs minutes : laissez le terminal ouvert jusqu'à l'ouverture du site.
+
+**Dans VS Code**
+
+1. Ouvrir le dossier du projet dans VS Code.
+2. Ouvrir `2_Code/lancer_tout.py`.
+3. Cliquer sur **Run Python File** (triangle en haut à droite).
+4. Attendre le message indiquant que le site répond.
+
+Le lanceur cherche Python 3.12 lui-même : l'interpréteur sélectionné dans VS Code peut être une autre version.
+
+**Depuis un terminal Windows (PowerShell)**
+
+```powershell
+cd 2_Code
+python lancer_tout.py
+```
+
+**Depuis un terminal macOS ou Linux**
 
 ```bash
+cd 2_Code
+python3 lancer_tout.py
+```
+
+Le lanceur affiche l'adresse utilisée, normalement http://127.0.0.1:5000. Si le navigateur ne s'ouvre pas automatiquement, copier cette adresse dans le navigateur.
+
+#### Démarrage manuel
+
+Cette méthode demande d'avoir déjà installé les dépendances selon la section 2. Depuis le dossier `2_Code`, activer l'environnement virtuel, puis démarrer Flask :
+
+**Windows (PowerShell)**
+
+```powershell
+cd 2_Code
+.\.venv\Scripts\Activate.ps1
 python webapp.py
 ```
 
-Ouvrir ensuite http://127.0.0.1:5000 dans le navigateur. Pour arrêter le site : `Ctrl + C` dans le terminal.
+**macOS ou Linux**
 
-#### Lanceur en un clic (VS Code)
+```bash
+cd 2_Code
+source .venv/bin/activate
+python webapp.py
+```
 
-Le fichier `2_Code/lancer_tout.py` fait tout à votre place : il vérifie Python 3.12, crée l'environnement local `.venv` si besoin, installe `requirements.txt` (ou le met à jour si le fichier a changé), démarre `webapp.py`, attend que le site réponde, puis ouvre http://127.0.0.1:5000 dans le navigateur.
+Ouvrir http://127.0.0.1:5000 dans le navigateur. Contrairement au lanceur, le démarrage manuel n'ouvre pas le navigateur automatiquement.
 
-Dans VS Code : ouvrir `2_Code/lancer_tout.py`, puis cliquer sur le bouton **Run Python File** (triangle en haut à droite). Le terminal reste ouvert et affiche l'état du site. `Ctrl + C` arrête seulement le site démarré par le lanceur.
-
-- **Le site tourne déjà** sur le port 5000 : le lanceur ouvre le navigateur et laisse le site en marche ; `Ctrl + C` n'arrête pas ce site.
-- **Le port 5000 est occupé** par un autre programme : le lanceur s'arrête avec un message. Choisir un autre port en définissant `WDBC_PORT`, par exemple `WDBC_PORT=5001` (macOS, Linux) ou `$env:WDBC_PORT="5001"` (PowerShell), puis relancer. Le lanceur affiche la bonne adresse.
-- **Python 3.12 est introuvable** : le lanceur s'arrête et indique où installer Python 3.12. L'interpréteur choisi dans VS Code pour ouvrir `lancer_tout.py` peut être une autre version : le lanceur cherche lui-même Python 3.12.
-- Le lanceur ne démarre ni Streamlit ni aucun autre service.
+#### Pages du site
 
 - `/` : vue d'ensemble du projet et du jeu de données ;
-- `/demo` : quatre cas prêts à montrer, un cas de test parmi 170, les 30 mesures modifiables, et les explications par groupe ;
-- `/validation` : performance de l'évaluation imbriquée et limites.
+- `/demo` : scénarios, mesures modifiables et explications ;
+- `/validation` : résultats de l'évaluation et limites.
+
+#### Arrêter le site ou choisir un autre port
+
+Dans le terminal qui exécute le site, appuyer sur **Ctrl+C**. Si le lanceur a détecté un site déjà en marche, il n'a pas démarré ce site et **Ctrl+C ne l'arrêtera pas**.
+
+Le port par défaut est `5000`. Si ce port est occupé par une autre application, définir `WDBC_PORT` avant de lancer le lanceur ou Flask :
+
+```powershell
+# Windows PowerShell
+$env:WDBC_PORT="5001"
+python lancer_tout.py
+```
+
+```bash
+# macOS ou Linux
+WDBC_PORT=5001 python lancer_tout.py
+```
+
+L'adresse devient alors http://127.0.0.1:5001. Pour le démarrage manuel, utiliser les mêmes commandes avec `python webapp.py` à la place de `python lancer_tout.py`.
+
+Le site écoute uniquement sur l'ordinateur local : le dépôt GitHub ne le met pas en ligne et GitHub Pages ne peut pas exécuter cette application Flask.
+
+#### En cas de problème avec Flask
+
+- **Python 3.12 introuvable** : installer Python 3.12 depuis https://www.python.org/downloads/, puis rouvrir VS Code ou le terminal et relancer le lanceur.
+- **Installation interrompue ou échouée** : laisser le message d'erreur visible, vérifier la connexion Internet, puis relancer `lancer_tout.py`. Il vérifiera les paquets manquants et reprendra l'installation.
+- **Le site ne démarre pas** : lire les messages d'erreur dans le terminal. Si le port est occupé, essayer `WDBC_PORT=5001` comme ci-dessus.
+- **Le navigateur ne s'ouvre pas** : saisir manuellement l'adresse affichée dans le terminal.
+- **Windows bloque l'activation pour le démarrage manuel** : dans PowerShell, exécuter `Set-ExecutionPolicy -Scope Process Bypass`, puis réessayer. Cette étape n'est pas nécessaire avec le lanceur.
+
+Le lanceur démarre uniquement le site Flask ; il ne démarre pas Streamlit ni aucun autre service.
 
 Sur la page **Démonstration** :
 
@@ -219,4 +286,4 @@ La fiche `models/wdbc_ensemble.json` décrit le modèle : réglages, performance
 | La commande `streamlit` ou `jupyter` est introuvable | Activer d'abord l'environnement (section 2) |
 | Le port 8501 est déjà utilisé | `streamlit run demo_app.py --server.port 8502` |
 | Le lanceur ne trouve pas Python 3.12 | Installer Python 3.12 depuis https://www.python.org/downloads/ (Windows : cocher « Add python.exe to PATH »), rouvrir VS Code, puis relancer `lancer_tout.py` |
-| Le port 5000 est déjà utilisé par un autre programme | Définir `WDBC_PORT` (par exemple `5001`) avant de lancer `lancer_tout.py` |
+| Le port 5000 est déjà utilisé par un autre programme | Définir `WDBC_PORT` (par exemple `5001`) avant de lancer `lancer_tout.py` ; voir la section Flask |
