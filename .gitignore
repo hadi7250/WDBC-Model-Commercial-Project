@@ -1,0 +1,25 @@
+# Python environments and generated files
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+**/.streamlit/secrets.toml
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Logs and operating-system files
+*.log
+.DS_Store
+Thumbs.db

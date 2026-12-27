@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titre %}WDBC · Projet académique{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% block styles %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+  <div class="header-inner">
+    <a class="brand" href="/">
+      <div class="brand-mark" aria-hidden="true">WD</div>
+      <div>
+        <div class="eyebrow">Projet académique · WDBC</div>
+        <h1>Cytoponction mammaire &amp; ensemble de modèles</h1>
+      </div>
+    </a>
+    <nav class="header-meta" aria-label="Navigation principale">
+      <a class="nav-link {{ 'active' if page == 'accueil' else '' }}" href="/"{% if page == 'accueil' %} aria-current="page"{% endif %}>Vue d'ensemble</a>
+      <a class="nav-link {{ 'active' if page == 'demo' else '' }}" href="/demo"{% if page == 'demo' %} aria-current="page"{% endif %}>Démonstration</a>
+      <a class="nav-link {{ 'active' if page == 'validation' else '' }}" href="/validation"{% if page == 'validation' %} aria-current="page"{% endif %}>Validation &amp; limites</a>
+      <span class="live-pill" id="pilluleEtat">
+        <i class="live-dot" id="pointEtat"></i>
+        <span id="texteEtat">Vérification du modèle…</span>
+      </span>
+    </nav>
+  </div>
+</header>
+
+{% block contenu %}{% endblock %}
+
+<footer>
+  <p class="footer-meta"><strong>Projet de Machine Learning réalisé à {{ institution }}</strong> — jeu WDBC (UCI Machine Learning Repository, CC BY 4.0),
+  article de référence : Rahman <em>et al.</em> (2021), PeerJ Computer Science 7:e344.</p>
+  <p class="footer-disclosure">Démonstration académique : ce site n'est pas un dispositif médical et ne pose pas de diagnostic.
+  Le modèle lit 30 mesures déjà calculées et n'analyse aucune image. Ne l'utilisez pas pour une décision réelle.
+  Aucune validation clinique n'a été faite et aucune donnée saisie n'est enregistrée.</p>
+</footer>
+
+<script>
+(function () {
+  const point = document.getElementById('pointEtat');
+  const texte = document.getElementById('texteEtat');
+  fetch('/api/info').then(function (rep) {
+    if (!rep.ok) throw new Error('HTTP ' + rep.status);
+    return rep.json();
+  }).then(function (info) {
+    point.classList.remove('off');
+    texte.textContent = 'Modèle chargé · ' + info.nb_variables + ' mesures';
+    if (info.seuil_decision !== undefined) {
+      document.documentElement.dataset.seuilDecision = info.seuil_decision;
+      document.documentElement.dataset.seuilRevoir = info.seuil_revoir;
+    }
+  }).catch(function () {
+    point.classList.add('off');
+    texte.textContent = 'Service indisponible';
+  });
+  window.WDBC = window.WDBC || {};
+})();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

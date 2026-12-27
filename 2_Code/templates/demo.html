@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block titre %}WDBC · Démonstration interactive{% endblock %}
+{% block contenu %}
+<main id="contenu">
+  <div class="page-head">
+    <div class="eyebrow">Projet académique · Démonstration</div>
+    <h2>Tester un cas et comprendre la réponse</h2>
+    <p class="lead">
+      Choisissez un scénario prêt à montrer ou un cas de test, puis modifiez les 30 mesures si besoin.
+      Le résultat affiche la classe proposée, la confiance et les explications par groupe de variables.
+    </p>
+  </div>
+
+  <div class="layout">
+    <section class="card form-card">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">01 · CAS À EXAMINER</div>
+          <h2>Choisir un cas ou modifier les mesures</h2>
+          <p class="section-intro">
+            Les scénarios sont prêts pour une démonstration. Les 30 mesures sont rangées en 10 familles : ouvrez une famille pour la modifier.
+          </p>
+        </div>
+        <div class="section-icon" aria-hidden="true">✎</div>
+      </div>
+
+      <div class="notice notice-info" style="margin:0 0 16px">
+        <strong>Deux modèles distincts.</strong> Cette démonstration utilise <code>models/wdbc_demo.joblib</code>,
+        entraîné sur <strong>{{ modele_demo.entraine_sur }} cas</strong> d'une partition d'évaluation ;
+        <strong>{{ modele_demo.cas_test }} cas</strong> sont gardés de côté pour montrer leur étiquette connue.
+        Le modèle final <code>models/wdbc_ensemble.joblib</code>, entraîné sur les {{ modele_final.entraine_sur }} cas,
+        n'est pas utilisé par cette page.
+      </div>
+
+      <section class="guide-panel" aria-labelledby="guideTitre">
+        <div class="guide-head">
+          <div>
+            <div class="section-kicker">Mode présentation</div>
+            <h3 id="guideTitre">Visite guidée des quatre scénarios</h3>
+            <p class="section-intro">
+              Pour une soutenance : chaque étape charge un scénario, indique ce que le public doit remarquer,
+              puis permet de faire deviner l'étiquette connue avant de la révéler.
+            </p>
+          </div>
+          <button type="button" class="btn-secondary" id="btnGuide" aria-pressed="false" aria-expanded="false" aria-controls="guideCorps">Démarrer la visite guidée</button>
+        </div>
+        <div class="guide-body" id="guideCorps" hidden>
+          <ol class="guide-steps" id="guideEtapes" aria-label="Étapes de la visite guidée"></ol>
+          <div class="guide-step" id="guideEtape">
+            <div class="guide-progress" id="guideProgression"></div>
+            <h4 id="guideEtapeTitre"></h4>
+            <p class="section-intro" id="guideEtapeTexte" style="margin-top:0"></p>
+            <p class="guide-observation" id="guideObservation"></p>
+            <div class="guide-actions">
+              <button type="button" class="btn-secondary" id="btnGuidePrecedent">← Étape précédente</button>
+              <button type="button" id="btnGuideSuivant">Étape suivante →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="erreurChargement" class="errbox" style="display:none;margin-bottom:14px"></div>
+
+      <div class="case-picker">
+        <div>
+          <label id="libelleScenarios">Scénarios prêts à montrer</label>
+          <div class="scenario-chips" id="scenarios" role="group" aria-labelledby="libelleScenarios"></div>
+        </div>
+        <div>
+          <label for="casTest">Ou choisir un cas de test (170 cas)</label>
+          <select id="casTest">
+            <option value="">Choisir un cas de test…</option>
+          </select>
+        </div>
+        <div class="case-line" aria-live="polite">
+          <span id="contexteCas">Chargement des cas…</span>
+          <span class="modif-flag" id="drapeauModif">Mesures modifiées</span>
+        </div>
+      </div>
+
+      <div class="subhead">
+        <h3>Les 30 mesures</h3>
+        <div class="measures-tools">
+          <span id="aideMesures">Modifiables · nombres positifs ou nuls</span>
+          <button type="button" class="btn-mini" id="btnGroupes" aria-expanded="false" aria-controls="mesures">Tout ouvrir</button>
+        </div>
+      </div>
+      <p class="hint" id="aideGroupes">
+        10 familles de mesures. Cliquez sur une famille pour ouvrir ses trois valeurs : moyenne, erreur type et « pire ».
+      </p>
+      <div id="mesures" class="groups">
+        {% for ligne in lignes_mesures %}
+        <details class="measure-group" data-groupe="{{ ligne.nom }}"{% if loop.first %} open{% endif %}>
+          <summary>
+            <span class="group-index">{{ '%02d'|format(loop.index) }}</span>
+            <span class="group-title">{{ ligne.nom }}</span>
+            <span class="group-hint">Moyenne · Erreur type · Pire</span>
+            <span class="group-chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="group-body">
+            <div class="measure-head" aria-hidden="true">
+              <span>Moyenne</span><span>Erreur type</span><span>Pire</span>
+            </div>
+            <div class="measure-row">
+              {% for champ in ligne.champs %}
+              <label class="cell" for="{{ champ.id }}">
+                <span class="cell-label">{{ champ.stat }}</span>
+                <input type="number" id="{{ champ.id }}" data-variable="{{ champ.id }}" data-libelle="{{ champ.libelle }}"
+                       aria-label="{{ champ.libelle }}" step="any" min="0" inputmode="decimal" value="" required>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+        </details>
+        {% endfor %}
+      </div>
+
+      <div id="erreurSaisie" class="errbox" style="display:none;margin-top:14px"></div>
+
+      <div class="actions-row">
+        <button type="button" id="btnAnalyser">Analyser ce cas</button>
+        <button type="button" class="btn-secondary" id="btnReinitialiser">Revenir aux mesures d'origine</button>
+      </div>
+      <p class="hint">
+        Le modèle attend 30 mesures déjà extraites (moyenne, erreur type et « pire » pour 10 caractéristiques).
+        Les valeurs saisies ne sont pas enregistrées et rien n'est conservé après la requête.
+      </p>
+    </section>
+
+    <section class="stack">
+      <div class="card result-card">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">02 · RÉSULTAT</div>
+            <h2>Classe proposée et explications</h2>
+            <p class="section-intro">Résultat du modèle de démonstration et arguments par groupe de variables.</p>
+          </div>
+          <div class="section-icon" aria-hidden="true">✓</div>
+        </div>
+        <div id="resultat" aria-live="polite">
+          <div class="muted">Choisissez un cas puis cliquez sur « Analyser ce cas ».</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">03 · MODÈLE &amp; SERVICE</div>
+            <h2>État de la démonstration</h2>
+            <p class="section-intro">Informations lues au démarrage du serveur Flask local.</p>
+          </div>
+          <div class="section-icon" aria-hidden="true">⌁</div>
+        </div>
+        <ul class="status" id="etat">
+          <li><span class="live-dot" id="pointModele"></span><span id="texteModele">Modèle de démonstration en cours de chargement…</span></li>
+          <li><span class="live-dot"></span><span>30 mesures déjà calculées · {{ nb_groupes }} groupes d'explication</span></li>
+          <li><span class="live-dot"></span><span>{{ modele_demo.cas_test }} cas de test jamais utilisés pour l'apprentissage de la démonstration</span></li>
+        </ul>
+        <div class="mini-grid">
+          <div class="mini-box">
+            <div class="val">{{ (100 * seuil_decision)|fr(0) }} %</div>
+            <div class="lbl">Seuil de décision</div>
+          </div>
+          <div class="mini-box">
+            <div class="val">{{ (100 * seuil_revoir)|fr(1) }} %</div>
+            <div class="lbl">Seuil de renvoi « à revoir » (démo)</div>
+          </div>
+        </div>
+        <p class="hint" style="margin-top:11px">
+          Modèle de démonstration : entraîné sur {{ modele_demo.entraine_sur }} cas (partition d'évaluation), avec
+          {{ modele_demo.cas_test }} cas de test gardés de côté. Modèle final : entraîné sur {{ modele_final.entraine_sur }} cas.
+          Le seuil de renvoi vient du modèle de démonstration (partition de test n° 2). La performance attendue
+          est celle de l'évaluation imbriquée, détaillée sur la page <a href="/validation">Validation &amp; limites</a>.
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='demo.js') }}" defer></script>
+{% endblock %}

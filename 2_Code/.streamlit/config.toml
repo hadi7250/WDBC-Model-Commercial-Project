@@ -1,0 +1,13 @@
+[server]
+showEmailPrompt = false
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#0b3c49"
+headingFontSizes = ["2rem", "1.5rem"]

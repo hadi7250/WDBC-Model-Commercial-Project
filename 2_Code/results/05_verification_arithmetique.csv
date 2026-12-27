@@ -1,0 +1,14 @@
+source,colonne,effectifs décrits,valeurs,H1,H2,H3,exemples H1
+Table 2 50/25/25,entraînement,281 à 287,11,3,0,0,"[93.5, 92.8, 92.1]"
+Table 2 50/25/25,validation,139 à 145,11,5,0,0,"[92.5, 93.9, 93.4, 91.9]"
+Table 2 60/20/20,entraînement,338 à 344,11,6,0,0,"[95.4, 95.8, 96.1, 96.6]"
+Table 2 60/20/20,validation,111 à 117,11,5,0,0,"[94.2, 95.3, 96.2, 96.2]"
+Table 2 70/15/15,entraînement,395 à 401,11,2,0,0,"[93.6, 97.1]"
+Table 2 70/15/15,validation,82 à 88,11,6,0,0,"[94.9, 96.8, 97.5, 98.3]"
+Table 2 80/10/10,entraînement,452 à 458,11,1,0,0,[92.2]
+Table 2 80/10/10,validation,54 à 60,11,7,0,0,"[92.4, 92.5, 93.6, 93.8]"
+Table 3 (30 exécutions),entrainement,279 à 399,30,4,0,0,"[98.4, 98.3, 98.3, 98.4]"
+Table 3 (30 exécutions),validation,60 à 86,30,25,0,0,"[98.7, 97.9, 98.7, 97.2]"
+Table 3 (30 exécutions),test,60 à 171,30,21,0,0,"[98.7, 99.2, 98.5, 98.6]"
+Table 7 (CV 10 plis),entraînement,512 à 513,10,2,0,0,"[97.8, 98.3]"
+Table 7 (CV 10 plis),test,56 à 57,10,5,0,2,"[97.9, 98.5, 98.5, 98.6]"

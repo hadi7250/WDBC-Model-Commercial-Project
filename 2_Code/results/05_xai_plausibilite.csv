@@ -1,0 +1,12 @@
+groupe,variable repère,sens attendu,sens dans les données,"rho(valeur, phi)",cohérent
+Taille du noyau,area_worst,+,M plus grand,0.9094581111137408,True
+Concavité / compacité,concave_points_mean,+,M plus grand,0.8244594834676133,True
+Taille du noyau (variabilité),area_se,+,M plus grand,0.8798965068695112,True
+Texture,texture_worst,+,M plus grand,0.9195700358518741,True
+Lissage du contour,smoothness_worst,+,M plus grand,0.9011449017632396,True
+Symétrie,symmetry_worst,+,M plus grand,0.877431568975958,True
+Dimension fractale (variabilité),fractal_dimension_se,aucune,M plus grand,-0.9056166291346851,
+Dimension fractale,fractal_dimension_worst,aucune,M plus grand,0.33446243679581417,
+Symétrie (variabilité),symmetry_se,aucune,M plus petit,-0.8919829698676092,
+Texture (variabilité),texture_se,aucune,M plus grand,-0.6993486086184928,
+Lissage du contour (variabilité),smoothness_se,aucune,M plus petit,0.3191445131338741,

@@ -1,0 +1,5 @@
+comparaison,protocole,gain_moyen_pts,p_t_corrige,p_Holm,significatif_5%
+IANN standardisé - IANN MinMax,P1,0.35,0.6516526989412502,0.6516526989412502,False
+IANN standardisé - IANN MinMax,P2,0.74,0.22007602762871767,0.5516994989180515,False
+Ensemble - IANN standardisé,P1,1.08,0.16420519265031716,0.5516994989180515,False
+Ensemble - IANN standardisé,P2,0.77,0.13792487472951287,0.5516994989180515,False

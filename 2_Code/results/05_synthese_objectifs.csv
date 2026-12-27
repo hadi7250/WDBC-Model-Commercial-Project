@@ -1,0 +1,12 @@
+objectif,indicateur,valeur
+DSO1,IANN reproduit : exactitude P2 / P1,96.68 % / 96.43 %
+DSO2,Taguchi L9 : configuration retenue et rang dans le plan complet (81),Yeo-Johnson / 30 / 0.3 / logistic : rang 3/81
+DSO3 principal,Ensemble imbriqué - IANN réglé imbriqué (mêmes 30 partitions 399/170),"+0.57 pt, IC 95 % [-1.01 ; +2.15], p = 0.47"
+DSO3 secondaire,"Ensemble - IANN de l'article (P2, réglages sur 569 cas : optimiste), p de Holm","+1.51 pt, p = 0.11"
+DSO4,"Performance attendue (imbriquée) : exactitude [IC 95 %], sensibilité, spécificité","97.51 % [95.99 ; 99.03], 94.87 %, 99.07 %"
+DSO4,Seuil de Youden choisi en interne : exactitude / sensibilité sur le test,97.53 % / 95.87 %
+DSO4,"Rejet, couverture cible 95 % (tau fixé en interne) : couverture / exactitude des cas traités",94.6 % / 98.96 %
+DSO6,"XAI, fidélité : AUC de suppression, Shapley local / aléatoire (Wilcoxon)","0.580 / 0.746, p = 1.9e-09"
+DSO6,"XAI, stabilité : W de Kendall / même duo de tête",0.94 / 97 % des partitions
+DSO6,"XAI, contrôles : |phi| étiquettes mélangées / réel ; groupes plausibles ; fidélité du substitut",0.43 ; 6/6 ; 94.31 %
+DSO6,Prix de l'explicabilité : LR L1 - ensemble imbriqué (t corrigé),"-0.35 pt, p = 0.55"

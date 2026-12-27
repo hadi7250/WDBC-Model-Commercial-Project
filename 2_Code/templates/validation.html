@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block titre %}WDBC · Validation et limites{% endblock %}
+{% block contenu %}
+<main id="contenu">
+  <div class="page-head">
+    <div class="eyebrow">Projet académique · Évaluation</div>
+    <h2>Validation et limites du modèle</h2>
+    <p class="lead">
+      Les chiffres ci-dessous viennent de l'évaluation imbriquée enregistrée dans le projet
+      (results/05_resultats_imbriques.csv et models/wdbc_ensemble.json). Ils mesurent ce que l'on peut attendre
+      d'un nouveau cas du même type de données, pas une efficacité clinique.
+    </p>
+  </div>
+
+  <section class="card">
+    <div class="section-heading">
+      <div>
+        <div class="section-kicker">01 · PROTOCOLE</div>
+        <h2>Évaluation imbriquée en 30 partitions</h2>
+        <p class="section-intro">
+          30 partages stratifiés au hasard : 399 cas pour apprendre, 170 cas pour tester. Toute la sélection
+          (plan de Taguchi, grilles SVM et régression logistique) est refaite sur les 399 cas d'entraînement
+          de chaque partition, sans jamais regarder les 170 cas de test. Les 30 partitions sont des partages
+          d'évaluation ; le plan de Taguchi évalue 9 configurations, contre 81 dans le plan factoriel complet.
+        </p>
+      </div>
+      <div class="section-icon" aria-hidden="true">◎</div>
+    </div>
+    <div class="strategy">
+      <div class="step"><b>1 · Partition</b>Tirage stratifié 399 / 170, répété 30 fois avec des graines fixées à l'avance.</div>
+      <div class="step"><b>2 · Sélection interne</b>9 configurations du plan L9 (contre 81 dans le plan factoriel complet) + grilles SVM et régression logistique, choisies sur les 399 cas d'apprentissage seulement.</div>
+      <div class="step"><b>3 · Test</b>Le modèle réglé prédit les 170 cas de test, jamais vus pendant la sélection.</div>
+      <div class="step"><b>4 · Agrégation</b>Moyenne ± écart-type sur les 30 partitions, et probabilités hors pli regroupées.</div>
+    </div>
+    <div class="notice notice-info" style="margin-top:16px">
+      <strong>Modèle final et modèle de démonstration.</strong> Le modèle final <code>models/wdbc_ensemble.joblib</code>
+      est entraîné sur les {{ modele_final.entraine_sur }} cas. La démonstration interactive utilise
+      <code>models/wdbc_demo.joblib</code>, le modèle d'une seule partition d'évaluation entraîné sur
+      {{ modele_demo.entraine_sur }} cas, avec {{ modele_demo.cas_test }} cas de test gardés de côté pour montrer des
+      étiquettes connues. Les chiffres ci-dessous restent ceux de l'évaluation imbriquée des 30 partitions.
+    </div>
+    <div class="metrics" style="margin-top:18px">
+      <div class="metric">
+        <div class="val">{{ reference.exactitude|fr(2) }} %</div>
+        <div class="lbl">Exactitude moyenne ± {{ reference.ecart_type|fr(2) }} pt</div>
+        <div class="note">Part des cas correctement classés, moyenne des 30 partitions. L'écart-type mesure la variation entre partitions.</div>
+      </div>
+      <div class="metric">
+        <div class="val small">{{ reference.IC95_corrige[0]|fr(2) }} – {{ reference.IC95_corrige[1]|fr(2) }} %</div>
+        <div class="lbl">Intervalle de confiance à 95 % corrigé</div>
+        <div class="note">Fourchette du résultat moyen, corrigée de la variabilité entre partitions.</div>
+      </div>
+      <div class="metric">
+        <div class="val">{{ reference.sensibilite|fr(2) }} %</div>
+        <div class="lbl">Sensibilité (cancers détectés)</div>
+        <div class="note">Part des cas réellement malins classés « malin ». Environ 5 % des cancers sont manqués.</div>
+      </div>
+      <div class="metric">
+        <div class="val">{{ reference.specificite|fr(2) }} %</div>
+        <div class="lbl">Spécificité (cas bénins reconnus)</div>
+        <div class="note">Part des cas réellement bénins classés « bénin ».</div>
+      </div>
+      <div class="metric">
+        <div class="val">{{ reference.AUC|fr(3) }}</div>
+        <div class="lbl">Aire sous la courbe ROC</div>
+        <div class="note">Qualité du classement par probabilité (1 = parfait, 0,5 = hasard). Ne mesure pas l'exactitude à un seuil donné.</div>
+      </div>
+      <div class="metric">
+        <div class="val">{{ reference.MCC|fr(3) }}</div>
+        <div class="lbl">Coefficient de corrélation de Matthews</div>
+        <div class="note">Mesure équilibrée qui tient compte des vrais et faux positifs et négatifs.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid-2 wide">
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">02 · RÈGLE « À REVOIR »</div>
+          <h2>Savoir se taire sur les cas douteux</h2>
+          <p class="section-intro">Si la confiance est sous un seuil de renvoi, le cas est signalé « à revoir » au lieu d'une réponse ferme.</p>
+        </div>
+        <div class="section-icon" aria-hidden="true">⚑</div>
+      </div>
+      <div class="metrics">
+        <div class="metric">
+          <div class="val">{{ rejet.couverture|fr(2) }} %</div>
+          <div class="lbl">Cas traités (couverture)</div>
+          <div class="note">Part des cas qui reçoivent une réponse ferme ; les autres sont renvoyés.</div>
+        </div>
+        <div class="metric">
+          <div class="val">{{ rejet.exactitude|fr(2) }} %</div>
+          <div class="lbl">Exactitude sur les cas traités</div>
+          <div class="note">Exactitude quand le modèle répond, en imbriqué.</div>
+        </div>
+        <div class="metric">
+          <div class="val">{{ rejet.sensibilite|fr(2) }} %</div>
+          <div class="lbl">Sensibilité sur les cas traités</div>
+          <div class="note">Cancers détectés parmi les cas qui reçoivent une réponse ferme.</div>
+        </div>
+        <div class="metric">
+          <div class="val">{{ rejet['erreurs écartées %']|fr(1) }} %</div>
+          <div class="lbl">Erreurs écartées par le renvoi</div>
+          <div class="note">Part des erreurs du modèle qui tombent sur des cas signalés « à revoir ».</div>
+        </div>
+      </div>
+      <div class="notice notice-warn">
+        Le renvoi réduit les erreurs, mais il ne les supprime pas : certains cas sont renvoyés alors que la classe
+        proposée était juste, et surtout certains cancers sont manqués <strong>sans</strong> être signalés (4 cas dans
+        l'évaluation du projet). Une réponse « bénin » n'exclut pas un cancer.
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">03 · LECTURE DES CHIFFRES</div>
+          <h2>Ce que ces résultats ne disent pas</h2>
+          <p class="section-intro">Trois précautions importantes pour lire les performances.</p>
+        </div>
+        <div class="section-icon" aria-hidden="true">!</div>
+      </div>
+      <div class="prose">
+        <ul>
+          <li><strong>Pas de supériorité démontrée.</strong> Face au réseau de l'article réglé par la même procédure
+            imbriquée, l'écart moyen est de +0,57 point (p = 0,47). Il n'est pas statistiquement significatif.</li>
+          <li><strong>Le 98,8 % de l'article n'est pas retrouvé en moyenne.</strong> Le réseau reproduit avec les
+            réglages publiés atteint {{ reference.exactitude|fr(2) }} % dans l'évaluation stricte du projet, et non 98,8 %.</li>
+          <li><strong>Les scores non imbriqués sont optimistes.</strong> Un score de 98,19 % a été obtenu avec des
+            hyperparamètres choisis sur les 569 cas, plis de test compris. Il ne doit pas être cité comme performance attendue.</li>
+        </ul>
+      </div>
+      <div class="notice notice-info">
+        Les chiffres de cette page décrivent un fonctionnement sur un jeu de données fermé. Ils ne sont pas une preuve
+        d'efficacité clinique et ne remplacent pas une évaluation médicale.
+      </div>
+    </section>
+  </div>
+
+  <section class="card wide">
+    <div class="section-heading">
+      <div>
+        <div class="section-kicker">04 · LIMITES</div>
+        <h2>Limites à connaître avant d'utiliser la démonstration</h2>
+        <p class="section-intro">Ces limites sont celles du projet ; elles s'appliquent aussi aux résultats affichés par le site.</p>
+      </div>
+      <div class="section-icon" aria-hidden="true">△</div>
+    </div>
+    <div class="grid-2">
+      <div class="prose">
+        <ul>
+          <li><strong>Un seul centre, des données anciennes.</strong> Les 569 cas viennent d'un hôpital du Wisconsin et
+            datent d'avant 1995. Aucune validation externe n'a été faite sur les données d'un autre centre.</li>
+          <li><strong>Un angle mort.</strong> Certains cancers d'aspect bénin sont manqués sans alerte. Une classe
+            proposée « bénin » ne permet pas d'exclure un cancer.</li>
+          <li><strong>Pas d'analyse d'image.</strong> Le modèle et ce site attendent 30 mesures déjà calculées sur une
+            image de cytoponction. Le site ne lit pas d'image de microscope.</li>
+        </ul>
+      </div>
+      <div class="prose">
+        <ul>
+          <li><strong>Pas un diagnostic médical.</strong> La sortie est une probabilité et une classe proposée dans un
+            cadre académique. Ce n'est pas un dispositif médical et cela ne doit pas guider une décision réelle.</li>
+          <li><strong>Des explications sur le modèle, pas sur la maladie.</strong> Les contributions par groupe, le
+            contrefactuel et les cas proches décrivent le fonctionnement de l'algorithme. Ce ne sont pas des causes
+            biologiques, et aucun médecin ne les a évaluées.</li>
+          <li><strong>Démonstration locale sans stockage.</strong> Les mesures saisies servent uniquement à la requête
+            d'analyse ; le site n'a ni compte, ni base de données, ni historique.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <div class="section-heading">
+      <div>
+        <div class="section-kicker">05 · FIGURES DU NOTEBOOK</div>
+        <h2>Illustrations issues de l'évaluation</h2>
+        <p class="section-intro">Figures du notebook WDBC_CRISP_DM.ipynb, redessinées pour le thème sombre à partir des mêmes résultats ; elles ne sont pas recalculées par le site.</p>
+      </div>
+      <div class="section-icon" aria-hidden="true">▧</div>
+    </div>
+    <div class="fig-grid">
+      <figure class="figure">
+        <img src="/figures/site/05_confusion_roc.png" alt="Matrices de confusion et courbe ROC des modèles évalués" loading="lazy">
+        <figcaption>Matrices de confusion moyennes et courbe ROC hors pli (répétitions P2, 10 × 10 plis) pour le réseau de l'article, le T-MLP et l'ensemble. Figure du notebook (§ 5).</figcaption>
+      </figure>
+      <figure class="figure">
+        <img src="/figures/site/05_rejet_imbrique.png" alt="Exactitude en fonction de la couverture avec la règle de renvoi" loading="lazy">
+        <figcaption>Effet du renvoi « à revoir » en évaluation imbriquée : exactitude sur les cas traités selon la part de cas traités (30 partitions 399/170). Figure du notebook (§ 5).</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <p class="disclosure-note wide">
+    Démonstration académique : ce site n'est pas un dispositif médical et ne pose pas de diagnostic.
+    Le modèle lit 30 mesures déjà calculées et n'analyse aucune image. Ne l'utilisez pas pour une décision réelle.
+  </p>
+</main>
+{% endblock %}

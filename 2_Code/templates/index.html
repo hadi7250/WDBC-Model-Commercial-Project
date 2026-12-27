@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block titre %}WDBC · Vue d'ensemble du projet{% endblock %}
+{% block contenu %}
+<main id="contenu">
+  <section class="hero">
+    <div class="eyebrow">Projet académique · CRISP-DM</div>
+    <h2>Lire une cytoponction mammaire à partir de 30 mesures</h2>
+    <p class="lead">
+      Ce site présente un projet étudiant de Machine Learning sur le jeu <strong>WDBC</strong>
+      (Breast Cancer Wisconsin, Diagnostic). Un réseau de neurones réglé par la méthode de Taguchi est
+      reproduit et évalué de façon critique d'après Rahman <em>et al.</em> (2021), puis comparé à un
+      système d'aide à la lecture qui propose une classe, signale les cas douteux et explique chaque réponse.
+    </p>
+    <div class="actions">
+      <a class="btn-link primary" href="/demo">Ouvrir la démonstration →</a>
+      <a class="btn-link" href="/validation">Voir la validation et les limites</a>
+    </div>
+    <div class="meta">Projet de Machine Learning réalisé à <strong>{{ institution }}</strong> · Jeu de données UCI WDBC · Démonstration locale, sans compte ni stockage.</div>
+    <div class="stat-band">
+      <div class="stat"><div class="num">569</div><div class="txt">cas dans le jeu de données</div></div>
+      <div class="stat"><div class="num">357 / 212</div><div class="txt">bénins / malins</div></div>
+      <div class="stat"><div class="num">30</div><div class="txt">mesures déjà calculées</div></div>
+      <div class="stat"><div class="num">1</div><div class="txt">centre de recueil (Wisconsin)</div></div>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">01 · DONNÉES</div>
+          <h2>Le jeu WDBC</h2>
+          <p class="section-intro">Chaque ligne décrit une cytoponction à l'aiguille fine (FNA) d'une masse mammaire.</p>
+        </div>
+        <div class="section-icon" aria-hidden="true">▤</div>
+      </div>
+      <div class="prose">
+        <p>Les 30 mesures décrivent les noyaux des cellules. Dix caractéristiques sont calculées sur l'image numérisée
+          (rayon, texture, périmètre, aire, lissage, compacité, concavité, points concaves, symétrie, dimension fractale),
+          chacune sous trois formes : <strong>moyenne</strong>, <strong>erreur type</strong> et <strong>pire</strong>
+          (moyenne des trois plus grandes valeurs).</p>
+        <p>Le site reçoit ces mesures sous forme de nombres. <strong>Il n'analyse pas d'image de microscope</strong> et ne
+          calcule pas les mesures à partir d'une image.</p>
+        <p>Les 569 cas viennent d'un seul hôpital (Wisconsin) et datent d'avant 1995. Aucune validation externe n'a été faite.</p>
+      </div>
+      <div class="pill-row">
+        <span class="pill">UCI Machine Learning Repository</span>
+        <span class="pill">Licence CC BY 4.0</span>
+        <span class="pill">569 cas · 30 variables</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">02 · MODÈLE</div>
+          <h2>Un vote de trois modèles</h2>
+          <p class="section-intro">Le modèle final est un vote doux (moyenne des probabilités) entraîné sur les 569 cas. La démonstration interactive utilise un modèle distinct, entraîné sur 399 cas.</p>
+        </div>
+        <div class="section-icon" aria-hidden="true">∑</div>
+      </div>
+      <div class="prose">
+        <ul>
+          <li><strong>T-MLP ×5</strong> : réseau de neurones multicouche optimisé par la méthode de Taguchi (plan L9 : 9 configurations évaluées, contre 81 dans le plan factoriel complet), en bagging.</li>
+          <li><strong>SVM RBF calibré</strong> : machine à vecteurs de support non linéaire, avec probabilités calibrées.</li>
+          <li><strong>Régression logistique</strong> : modèle linéaire sur les mesures transformées par log1p.</li>
+        </ul>
+        <p>Le modèle renvoie une probabilité <strong>P(malin)</strong>. La classe proposée est « malin » si cette probabilité
+          atteint 0,5, sinon « bénin ». Si la confiance est trop faible, le cas est marqué <strong>« à revoir »</strong> :
+          il est alors renvoyé à une relecture au lieu d'une réponse ferme.</p>
+      </div>
+      <div class="notice notice-info">
+        <strong>Deux modèles distincts.</strong> Le modèle final <code>models/wdbc_ensemble.joblib</code> est entraîné sur
+        les {{ modele_final.entraine_sur }} cas. Le site et sa démonstration utilisent <code>models/wdbc_demo.joblib</code>,
+        entraîné sur {{ modele_demo.entraine_sur }} cas d'une partition d'évaluation, avec {{ modele_demo.cas_test }} cas gardés
+        de côté pour montrer des étiquettes connues. Les performances attendues restent celles de l'évaluation imbriquée.
+      </div>
+      <div class="pill-row">
+        <span class="pill">Exactitude imbriquée : {{ reference.exactitude|fr(2) }} % ± {{ reference.ecart_type|fr(2) }}</span>
+        <span class="pill">AUC : {{ reference.AUC|fr(3) }}</span>
+        <span class="pill">Seuil de décision : 0,5</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-2 wide">
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">03 · EXPLICATIONS</div>
+          <h2>Pourquoi cette réponse ?</h2>
+          <p class="section-intro">Chaque résultat est accompagné d'explications calculées par le module du projet (src/explication.py).</p>
+        </div>
+        <div class="section-icon" aria-hidden="true">⌕</div>
+      </div>
+      <div class="stack" style="gap:12px">
+        <div class="feature"><span class="num">1</span><p><strong>Contributions par groupe.</strong> Les 30 variables sont réunies en 11 groupes de variables corrélées (taille du noyau, concavité, texture…). Une valeur de Shapley indique la part de chaque groupe dans P(malin), en points de pourcentage.</p></div>
+        <div class="feature"><span class="num">2</span><p><strong>Conflit d'indices.</strong> Mesure entre 0 et 0,5 de la contradiction entre arguments pour « malin » et pour « bénin ».</p></div>
+        <div class="feature"><span class="num">3</span><p><strong>Contrefactuel.</strong> Le plus petit déplacement d'un groupe de mesures qui inverserait la classe proposée.</p></div>
+        <div class="feature"><span class="num">4</span><p><strong>Cas proches.</strong> Les cinq cas d'apprentissage les plus proches du profil, avec leur classe connue.</p></div>
+      </div>
+      <p class="hint" style="margin-top:12px">Les explications décrivent le fonctionnement du modèle, pas les causes de la maladie. Aucun médecin ne les a évaluées.</p>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">04 · DÉMARCHE</div>
+          <h2>Méthode CRISP-DM</h2>
+          <p class="section-intro">Le projet suit les six phases de CRISP-DM ; le notebook WDBC_CRISP_DM.ipynb contient tous les calculs.</p>
+        </div>
+        <div class="section-icon" aria-hidden="true">◎</div>
+      </div>
+      <div class="stack" style="gap:11px">
+        <div class="feature"><span class="num">1</span><p><strong>Compréhension du problème</strong> : reproduire l'article, sans sélection sur les données de test.</p></div>
+        <div class="feature"><span class="num">2</span><p><strong>Compréhension des données</strong> : 569 cas, 30 mesures, exploration et contrôles.</p></div>
+        <div class="feature"><span class="num">3</span><p><strong>Préparation</strong> : transformations, corrélations, groupes de variables.</p></div>
+        <div class="feature"><span class="num">4</span><p><strong>Modélisation</strong> : plan de Taguchi (L9 : 9 essais contre 81 dans le plan complet), grilles SVM et régression logistique, vote doux.</p></div>
+        <div class="feature"><span class="num">5</span><p><strong>Évaluation</strong> : 30 partitions stratifiées 399/170, sélection refaite dans chaque pli d'entraînement.</p></div>
+        <div class="feature"><span class="num">6</span><p><strong>Déploiement</strong> : notebook, rapport, application Streamlit et ce site académique.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <figure class="figure wide">
+    <img src="/figures/site/05_shap_groupes.png" alt="Importance SHAP par variable et par groupe de variables corrélées" loading="lazy">
+    <figcaption>Figure du notebook (§ 5), redessinée pour le thème sombre à partir des mêmes résultats : importance SHAP moyenne par variable et par groupe de variables corrélées, sur une partition de test de 170 cas. Le groupe « taille du noyau » et le groupe « concavité / compacité » dominent. Les deux panneaux utilisent la même couleur : les barres sont des quantités d'importance SHAP, pas des classes de diagnostic.</figcaption>
+  </figure>
+</main>
+{% endblock %}

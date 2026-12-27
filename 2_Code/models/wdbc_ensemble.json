@@ -1,0 +1,182 @@
+{
+  "modele": "VotingClassifier (vote doux) : T-MLP x5 + SVM RBF calibré + régression logistique log1p",
+  "configuration_tmlp": "Yeo-Johnson / 30 / 0.3 / logistic",
+  "C_svm": 3.0,
+  "gamma_svm": "scale",
+  "C_lr": 0.3,
+  "variables": [
+    "radius_mean",
+    "texture_mean",
+    "perimeter_mean",
+    "area_mean",
+    "smoothness_mean",
+    "compactness_mean",
+    "concavity_mean",
+    "concave_points_mean",
+    "symmetry_mean",
+    "fractal_dimension_mean",
+    "radius_se",
+    "texture_se",
+    "perimeter_se",
+    "area_se",
+    "smoothness_se",
+    "compactness_se",
+    "concavity_se",
+    "concave_points_se",
+    "symmetry_se",
+    "fractal_dimension_se",
+    "radius_worst",
+    "texture_worst",
+    "perimeter_worst",
+    "area_worst",
+    "smoothness_worst",
+    "compactness_worst",
+    "concavity_worst",
+    "concave_points_worst",
+    "symmetry_worst",
+    "fractal_dimension_worst"
+  ],
+  "classe_positive": "M (malin) = 1",
+  "seuil_defaut": 0.5,
+  "performance_attendue": {
+    "protocole": "évaluation imbriquée sur 30 partitions stratifiées 399/170 : plan de Taguchi, grilles SVM et régression logistique refaits sur les 399 cas d'entraînement de chaque partition",
+    "exactitude": 97.50980392156862,
+    "ecart_type": 1.0997644130940765,
+    "IC95_corrige": [
+      95.98527198888101,
+      99.03433585425623
+    ],
+    "sensibilite": 94.86772486772489,
+    "specificite": 99.06542056074767,
+    "MCC": 0.9468926646977199,
+    "AUC": 0.9952084260495475
+  },
+  "performance_optimiste_P2": {
+    "avertissement": "hyperparamètres (Taguchi, grilles SVM et régression logistique) choisis sur les 569 cas, plis de test compris : estimation optimiste, à ne pas citer comme performance attendue",
+    "exactitude": 98.18953634085214,
+    "IC95": [
+      96.9643243606214,
+      99.41474832108288
+    ],
+    "sensibilite": 96.45238095238095,
+    "specificite": 99.21825396825398
+  },
+  "note_hyperparametres": "Les hyperparamètres livrés sont ceux choisis sur les 569 cas : c'est légitime pour le modèle final, mais sa performance attendue est celle de la procédure imbriquée.",
+  "seuil_note": "Seuil 0,5 conservé. Un seuil de Youden choisi en interne donne 97.53 % d'exactitude et 95.87 % de sensibilité en imbriqué (§ 5.5) ; aucun seuil n'est choisi sur les données de test.",
+  "regle_a_revoir": "« à revoir » si max(P, 1 - P) < 0.7277 : tau moyen des 30 partitions pour une couverture cible de 95 %, fixé sur les données d'entraînement (§ 5.5) ; en imbriqué : 94.6 % des cas traités, exactitude 98.96 %",
+  "entraine_sur": 569,
+  "versions": {
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "imbalanced-learn": "0.14.2",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2",
+    "joblib": "1.6.0",
+    "shap": "0.54.1",
+    "pypdf": "7.2.0",
+    "streamlit": "1.68.0"
+  },
+  "date": "2026-12-24 18:30",
+  "explicabilite": {
+    "methode": "valeurs de Shapley de 11 groupes de variables corrélées, masquage interventionnel par groupe, 50 cas de référence, 20 permutations antithétiques par diagnostic",
+    "groupes": {
+      "Lissage du contour (variabilité)": [
+        "smoothness_se"
+      ],
+      "Symétrie (variabilité)": [
+        "symmetry_se"
+      ],
+      "Texture": [
+        "texture_worst",
+        "texture_mean"
+      ],
+      "Texture (variabilité)": [
+        "texture_se"
+      ],
+      "Concavité / compacité": [
+        "concave_points_mean",
+        "concavity_mean",
+        "compactness_se",
+        "concavity_worst",
+        "concave_points_worst",
+        "compactness_mean",
+        "concave_points_se",
+        "concavity_se",
+        "compactness_worst"
+      ],
+      "Taille du noyau": [
+        "area_worst",
+        "radius_worst",
+        "perimeter_worst",
+        "area_mean",
+        "perimeter_mean",
+        "radius_mean"
+      ],
+      "Taille du noyau (variabilité)": [
+        "area_se",
+        "radius_se",
+        "perimeter_se"
+      ],
+      "Symétrie": [
+        "symmetry_worst",
+        "symmetry_mean"
+      ],
+      "Lissage du contour": [
+        "smoothness_worst",
+        "smoothness_mean"
+      ],
+      "Dimension fractale": [
+        "fractal_dimension_worst",
+        "fractal_dimension_mean"
+      ],
+      "Dimension fractale (variabilité)": [
+        "fractal_dimension_se"
+      ]
+    },
+    "importance_globale_pts": {
+      "Taille du noyau": 15.816,
+      "Concavité / compacité": 12.16,
+      "Taille du noyau (variabilité)": 7.179,
+      "Texture": 5.868,
+      "Lissage du contour": 2.923,
+      "Symétrie": 2.373,
+      "Dimension fractale (variabilité)": 1.188,
+      "Dimension fractale": 1.03,
+      "Symétrie (variabilité)": 0.753,
+      "Texture (variabilité)": 0.652,
+      "Lissage du contour (variabilité)": 0.356
+    },
+    "evaluation_30_partitions": {
+      "W_Kendall": 0.9350909090909091,
+      "duo_de_tete_identique_%": 96.66666666666667,
+      "AUC_suppression": {
+        "Shapley local": 0.5804316815505867,
+        "Importance globale": 0.6174454451889455,
+        "Aléatoire": 0.7458704525110246
+      },
+      "p_wilcoxon_local_vs_aleatoire": 1.862645149230957e-09,
+      "randomisation_rapport_phi": 0.4260482690210374,
+      "fidelite_substitut_test_%": 94.31372549019605
+    },
+    "prix_explicabilite_exactitude": {
+      "Ensemble imbriqué": 97.50980392156862,
+      "LR L1 parcimonieuse": 97.15686274509802,
+      "LR 3 variables (Street et al.)": 97.05882352941175,
+      "Arbre de profondeur 3": 92.84313725490196,
+      "Substitut (arbre imitant l'ensemble)": 94.33333333333333
+    },
+    "substitut_profondeur_3": {
+      "fidelite_569_cas_%": 96.66080843585237,
+      "regles": "|--- concave_points_mean <= 0.052\n|   |--- area_worst <= 868.834\n|   |   |--- radius_se <= 0.985\n|   |   |   |--- class: B\n|   |   |--- radius_se >  0.985\n|   |   |   |--- class: M\n|   |--- area_worst >  868.834\n|   |   |--- texture_worst <= 29.181\n|   |   |   |--- class: B\n|   |   |--- texture_worst >  29.181\n|   |   |   |--- class: M\n|--- concave_points_mean >  0.052\n|   |--- area_worst <= 712.766\n|   |   |--- texture_worst <= 26.345\n|   |   |   |--- class: B\n|   |   |--- texture_worst >  26.345\n|   |   |   |--- class: M\n|   |--- area_worst >  712.766\n|   |   |--- texture_worst <= 20.107\n|   |   |   |--- class: M\n|   |   |--- texture_worst >  20.107\n|   |   |   |--- class: M\n"
+    },
+    "limites": [
+      "le masquage interventionnel crée des combinaisons de groupes peu réalistes (corrélations entre groupes)",
+      "les explications décrivent le modèle, pas la biologie : ce ne sont pas des liens de causalité",
+      "aucune évaluation des explications par des cliniciens (évaluation centrée sur l'humain non faite)"
+    ]
+  }
+}

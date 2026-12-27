@@ -1,0 +1,7 @@
+critère,seuil fixé a priori,valeur obtenue,atteint
+Fidélité,"suppression : Shapley local < aléatoire, Wilcoxon p < 0,05","AUC 0.580 contre 0.746, p = 1.9e-09",True
+Stabilité globale,"W de Kendall >= 0,7 et même duo de tête dans >= 80 % des partitions",W = 0.94 ; duo de tête identique dans 97 %,True
+Sensibilité au modèle,étiquettes mélangées : |phi| total divisé par >= 2,rapport = 0.43 ; rho avec le classement réel = 0.24,True
+Substitut lisible,arbre de profondeur 3 fidèle à >= 95 % sur les cas de test,94.31 % (min 90.59 %),False
+Plausibilité,sens conforme à l'attente pour tous les groupes à attente fixée,6/6,True
+Prix de l'explicabilité,mesuré (pas de seuil) : meilleur modèle lisible contre ensemble,LR L1 parcimonieuse : -0.35 pt (p = 0.55),

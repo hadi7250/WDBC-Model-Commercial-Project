@@ -1,0 +1,7 @@
+comparaison,gain_moyen_pts,p_t_corrige,p_wilcoxon,p_Holm,statut
+Ensemble imbriqué - IANN réglé (imbriqué),0.5686274509803941,0.46778849318724486,0.007068271929270703,,principale
+"IANN réglé (imbriqué) - IANN (article, logistic)",0.5098039215686266,0.4283015665095944,0.013914641199737952,1.0,secondaire
+T-MLP imbriqué - IANN réglé (imbriqué),0.3137254901960778,0.7380346266433692,0.2492608490697522,1.0,secondaire
+SVM imbriqué - IANN réglé (imbriqué),0.09803921568627581,0.9183966020544971,0.6363248045620188,1.0,secondaire
+Régression logistique imbriquée - IANN réglé (imbriqué),0.4705882352941188,0.6242421415733593,0.08964093669345823,1.0,secondaire
+Ensemble imbriqué - SVM imbriqué,0.47058823529411836,0.40592242513769705,0.004198299778300649,1.0,secondaire
