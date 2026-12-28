@@ -1,4 +1,4 @@
-"""Génère les versions sombres des figures affichées par le site Flask WDBC.
+"""Génère les versions claires (thème Cloud Cream) des figures du site Flask WDBC.
 
 Les figures du notebook (dossier figures/) ne sont jamais modifiées. Ce script écrit
 trois variantes dans figures/site/, à partir des mêmes résultats :
@@ -50,36 +50,27 @@ RES = RACINE / "results"
 SORTIE = RACINE / "figures" / "site"
 
 # --- Palette du site (Cloud Cream) ---------------------------------------------------
-FOND, PANNEAU = "#F9F6EE", "#E9E1D4"
-TEXTE, TEXTE2, TEXTE3 = "#5F5A52", "#5F5A52", "#5F5A52"
-GRILLE, BORD, ACCENT = "#D7CCBB", "#AFA28F", "#AFA28F"
+FOND, PANNEAU, GRILLE, BORD, TEXTE = "#F9F6EE", "#E9E1D4", "#D7CCBB", "#AFA28F", "#5F5A52"
 COULEURS_ROC = {
-    IANN_A: "#AFA28F",
-    "T-MLP (Taguchi)": "#5F5A52",
-    ENS: "#5F5A52",
-    "SVM RBF (réglé)": "#AFA28F",
-    "Régression logistique (réglée)": "#5F5A52",
+    IANN_A: ("#AFA28F", "solid"),
+    "T-MLP (Taguchi)": ("#5F5A52", "dashed"),
+    ENS: ("#5F5A52", "solid"),
+    "SVM RBF (réglé)": ("#AFA28F", "dotted"),
+    "Régression logistique (réglée)": ("#5F5A52", "dashdot"),
 }
-STYLES_ROC = {
-    IANN_A: "solid",
-    "T-MLP (Taguchi)": "dashed",
-    ENS: "solid",
-    "SVM RBF (réglé)": "dotted",
-    "Régression logistique (réglée)": "dashdot",
-}
-CMAP = LinearSegmentedColormap.from_list("cloud_cream", ["#F9F6EE", "#E9E1D4", "#D7CCBB", "#AFA28F", "#5F5A52"])
+CMAP = LinearSegmentedColormap.from_list("cloud_cream", [FOND, PANNEAU, GRILLE, BORD, TEXTE])
 
 
-def style_sombre():
+def style_clair():
     return {
         "figure.facecolor": FOND, "savefig.facecolor": FOND, "axes.facecolor": PANNEAU,
-        "axes.edgecolor": BORD, "axes.labelcolor": TEXTE2, "text.color": TEXTE,
-        "axes.titlecolor": TEXTE, "xtick.color": TEXTE2, "ytick.color": TEXTE2,
+        "axes.edgecolor": BORD, "axes.labelcolor": TEXTE, "text.color": TEXTE,
+        "axes.titlecolor": TEXTE, "xtick.color": TEXTE, "ytick.color": TEXTE,
         "grid.color": GRILLE, "grid.linewidth": 0.7, "grid.alpha": 0.85,
         "axes.grid": True, "axes.axisbelow": True,
         "font.family": "DejaVu Sans", "font.size": 10,
         "legend.frameon": True, "legend.facecolor": PANNEAU, "legend.edgecolor": BORD,
-        "legend.labelcolor": TEXTE2, "savefig.dpi": 150, "savefig.bbox": "tight",
+        "legend.labelcolor": TEXTE, "savefig.dpi": 150, "savefig.bbox": "tight",
     }
 
 
@@ -173,18 +164,16 @@ def ensemble():
 def figure_shap_groupes():
     var = pd.read_csv(RES / "05_shap_variables.csv", index_col=0).iloc[:, 0]
     grp = pd.read_csv(RES / "05_shap_groupes.csv", index_col=0).iloc[:, 0]
-    with plt.rc_context(style_sombre()):
+    with plt.rc_context(style_clair()):
         fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), layout="constrained")
-        # Même teal pour les deux panneaux : la couleur ne code aucune classe de diagnostic.
-        var.head(12).iloc[::-1].plot.barh(ax=axes[0], color=ACCENT)
+        # Même couleur neutre pour les deux panneaux : la couleur ne code aucune classe de diagnostic.
+        var.head(12).iloc[::-1].plot.barh(ax=axes[0], color=TEXTE)
         axes[0].set(xlabel="Moyenne de |SHAP| (points de probabilité)", title="Par variable")
-        grp.head(8).iloc[::-1].plot.barh(ax=axes[1], color=ACCENT)
+        grp.head(8).iloc[::-1].plot.barh(ax=axes[1], color=TEXTE)
         axes[1].set(xlabel="Moyenne de |somme des SHAP du groupe|", title="Par groupe de variables corrélées")
         for ax in axes:
-            ax.set_axisbelow(True)
             ax.grid(axis="x", color=GRILLE, lw=0.7)
             ax.grid(axis="y", color=GRILLE, lw=0.5, alpha=0.45)
-            ax.tick_params(colors=TEXTE2)
         enregistrer(fig, "05_shap_groupes.png")
 
 
@@ -194,23 +183,21 @@ def figure_rejet_imbrique():
         couverture=("couverture %", "mean"), exactitude=("exactitude traités %", "mean"),
         exactitude_std=("exactitude traités %", "std")).sort_index(ascending=False)
     n_part = res["partition"].nunique()
-    with plt.rc_context(style_sombre()):
+    with plt.rc_context(style_clair()):
         fig, ax = plt.subplots(figsize=(8, 4.4))
         ax.errorbar(tab["couverture"], tab["exactitude"], yerr=tab["exactitude_std"], fmt="o-",
-                    color=ACCENT, ecolor=TEXTE3, capsize=4, lw=1.8)
+                    color=TEXTE, ecolor=TEXTE, capsize=4, lw=1.8)
         for cible, l in tab.iterrows():
             au_dessus = l["exactitude"] > 98.8
             ax.annotate(f"{l['exactitude']:.2f} %\n(cible {cible:.0f} %)".replace(".", ","),
                         (l["couverture"], l["exactitude"]), textcoords="offset points",
                         xytext=(-7, 7) if au_dessus else (7, -26), ha="right" if au_dessus else "left",
                         fontsize=10, color=TEXTE)
-        ax.axhline(98.8, color=TEXTE3, ls="--", lw=1)
-        ax.text(100.8, 98.85, "article : 98,8 %\nsur 100 % des cas", fontsize=10, color=TEXTE3)
+        ax.axhline(98.8, color=TEXTE, ls="--", lw=1, alpha=0.6)
+        ax.text(100.8, 98.85, "article : 98,8 %\nsur 100 % des cas", fontsize=10, color=TEXTE)
         ax.set(xlim=(101, 88.5), xlabel="Part des cas traités par le modèle (%)",
                ylabel="Exactitude sur les cas traités (%)",
                title=f"Rejet : ensemble imbriqué, {n_part} partitions 399/170 (moyenne ± écart-type)")
-        ax.grid(True, color=GRILLE, lw=0.7)
-        ax.tick_params(colors=TEXTE2)
         enregistrer(fig, "05_rejet_imbrique.png")
 
 
@@ -254,7 +241,7 @@ def figure_confusion_roc():
         sc = m.predict_proba(X[te])[:, 1] if hasattr(m, "predict_proba") else m.decision_function(X[te])
         oof_scores[nom][te] = sc
 
-    with plt.rc_context(style_sombre()):
+    with plt.rc_context(style_clair()):
         fig, axes = plt.subplots(2, 2, figsize=(11, 9))
         axes = axes.ravel()
         for ax, nom in zip(axes[:3], trois):
@@ -271,24 +258,18 @@ def figure_confusion_roc():
             ax.set_yticks([0, 1], ["B réel", "M réel"])
             ax.set_title(f"{nom}\n{100 * np.trace(cm) / N:.2f} % (moyenne de {N_P2} répétitions)".replace(".", ","),
                          fontsize=10, color=TEXTE)
-            for s in ax.spines.values():
-                s.set_color(BORD)
-            ax.tick_params(colors=TEXTE2, length=0)
             print(f"{nom}: exactitude moyenne {100 * np.trace(cm) / N:.2f} %")
         ax = axes[3]
-        for nom, couleur in COULEURS_ROC.items():
+        for nom, (couleur, style) in COULEURS_ROC.items():
             fpr, tpr, _ = roc_curve(y, oof_scores[nom])
             auc = roc_auc_score(y, oof_scores[nom])
             print(f"ROC {nom}: AUC = {auc:.4f}")
             ax.plot(fpr, tpr, label=f"{nom} (AUC = {auc:.4f})".replace(".", ","), color=couleur,
-                    linestyle=STYLES_ROC[nom], lw=2.6 if nom == ENS else 2.0)
-        ax.plot([0, 1], [0, 1], ":", color=TEXTE3, lw=1)
+                    linestyle=style, lw=2.6 if nom == ENS else 2.0)
+        ax.plot([0, 1], [0, 1], ":", color=TEXTE, lw=1, alpha=0.6)
         ax.set(xlim=(-0.01, 0.3), ylim=(0.7, 1.01), xlabel="1 - spécificité", ylabel="Sensibilité",
                title="ROC hors pli (répétition 1, zoom)")
-        ax.grid(True, color=GRILLE, lw=0.7)
-        ax.tick_params(colors=TEXTE2)
-        leg = ax.legend(fontsize=7.5, loc="lower right")
-        leg.get_frame().set_alpha(0.92)
+        ax.legend(fontsize=7.5, loc="lower right")
         fig.tight_layout()
         enregistrer(fig, "05_confusion_roc.png")
 
