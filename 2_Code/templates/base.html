@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block titre %}WDBC · Projet académique{% endblock %}</title>
+<meta name="description" content="{% block meta_description %}Site académique du projet WDBC (Breast Cancer Wisconsin, Diagnostic) : vue d'ensemble, démonstration interactive et validation du modèle.{% endblock %}">
+<meta name="theme-color" content="#090B0E">
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 {% block styles %}{% endblock %}
 </head>
@@ -35,6 +38,7 @@
 <footer>
   <p class="footer-meta"><strong>Projet de Machine Learning réalisé à {{ institution }}</strong> — jeu WDBC (UCI Machine Learning Repository, CC BY 4.0),
   article de référence : Rahman <em>et al.</em> (2021), PeerJ Computer Science 7:e344.</p>
+  <p class="footer-version">Version 1.0 · Décembre 2026</p>
   <p class="footer-disclosure">Démonstration académique : ce site n'est pas un dispositif médical et ne pose pas de diagnostic.
   Le modèle lit 30 mesures déjà calculées et n'analyse aucune image. Ne l'utilisez pas pour une décision réelle.
   Aucune validation clinique n'a été faite et aucune donnée saisie n'est enregistrée.</p>

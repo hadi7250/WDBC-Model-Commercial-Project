@@ -2,6 +2,16 @@
 {% block titre %}WDBC · Vue d'ensemble du projet{% endblock %}
 {% block contenu %}
 <main id="contenu">
+  <nav class="toc" aria-label="Sommaire de la page">
+    <span class="toc-label">Sommaire :</span>
+    <a href="#comment-utiliser">Mode d'emploi</a>
+    <a href="#donnees">Données</a>
+    <a href="#modele">Modèle</a>
+    <a href="#explications">Explications</a>
+    <a href="#demarche">Méthode</a>
+    <a href="#figure">Figure</a>
+  </nav>
+
   <section class="hero">
     <div class="eyebrow">Projet académique · CRISP-DM</div>
     <h2>Lire une cytoponction mammaire à partir de 30 mesures</h2>
@@ -24,8 +34,25 @@
     </div>
   </section>
 
+  <section class="card wide" id="comment-utiliser" aria-labelledby="titreUtiliser">
+    <div class="section-heading">
+      <div>
+        <div class="section-kicker">MODE D'EMPLOI</div>
+        <h2 id="titreUtiliser">Comment utiliser ce site</h2>
+        <p class="section-intro">Trois pages, dans l'ordre conseillé.</p>
+      </div>
+      <div class="section-icon" aria-hidden="true">?</div>
+    </div>
+    <ol class="use-steps">
+      <li><strong>Vue d'ensemble (ici)</strong> : le jeu de données, le modèle et la méthode.</li>
+      <li><a href="/demo"><strong>Démonstration</strong></a> : choisissez un scénario ou un cas de test, modifiez les 30 mesures, lancez l'analyse et lisez les explications.</li>
+      <li><a href="/validation"><strong>Validation &amp; limites</strong></a> : performances imbriquées, règle « à revoir » et limites.</li>
+    </ol>
+    <p class="hint">Aucun compte, aucune donnée n'est enregistrée. Le site fonctionne en local.</p>
+  </section>
+
   <div class="grid-2">
-    <section class="card">
+    <section class="card" id="donnees">
       <div class="section-heading">
         <div>
           <div class="section-kicker">01 · DONNÉES</div>
@@ -50,7 +77,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" id="modele">
       <div class="section-heading">
         <div>
           <div class="section-kicker">02 · MODÈLE</div>
@@ -84,7 +111,7 @@
   </div>
 
   <div class="grid-2 wide">
-    <section class="card">
+    <section class="card" id="explications">
       <div class="section-heading">
         <div>
           <div class="section-kicker">03 · EXPLICATIONS</div>
@@ -102,7 +129,7 @@
       <p class="hint" style="margin-top:12px">Les explications décrivent le fonctionnement du modèle, pas les causes de la maladie. Aucun médecin ne les a évaluées.</p>
     </section>
 
-    <section class="card">
+    <section class="card" id="demarche">
       <div class="section-heading">
         <div>
           <div class="section-kicker">04 · DÉMARCHE</div>
@@ -122,7 +149,7 @@
     </section>
   </div>
 
-  <figure class="figure wide">
+  <figure class="figure wide" id="figure">
     <img src="/figures/site/05_shap_groupes.png" alt="Importance SHAP par variable et par groupe de variables corrélées" loading="lazy">
     <figcaption>Figure du notebook (§ 5), redessinée pour le thème sombre à partir des mêmes résultats : importance SHAP moyenne par variable et par groupe de variables corrélées, sur une partition de test de 170 cas. Le groupe « taille du noyau » et le groupe « concavité / compacité » dominent. Les deux panneaux utilisent la même couleur : les barres sont des quantités d'importance SHAP, pas des classes de diagnostic.</figcaption>
   </figure>

@@ -403,6 +403,8 @@
   async function chargerCas(index, cle, libelle) {
     casActif = index;
     scenarioActif = cle;
+    const btnAnalyser = $('btnAnalyser');
+    if (btnAnalyser) btnAnalyser.disabled = true;
     $('erreurChargement').style.display = 'none';
     document.querySelectorAll('.chip').forEach(c => {
       const actif = c.dataset.cle === cle;
@@ -425,6 +427,7 @@
       remplirFormulaire(data.mesures);
       majDrapeau();
       rendreContexteCas();
+      if (btnAnalyser) btnAnalyser.disabled = false;
       await analyser();
     } catch (e) {
       $('contexteCas').textContent = 'Cas indisponible';
@@ -503,6 +506,9 @@
 
   async function initialiser() {
     const box = $('erreurChargement');
+    const btnAnalyser = $('btnAnalyser');
+    if (btnAnalyser) btnAnalyser.disabled = true;
+    if ($('resultat')) $('resultat').replaceChildren(el('div', 'loading', 'Chargement de la démonstration…'));
     try {
       const [repSc, repCas, repInfo] = await Promise.all([
         fetch('/api/scenarios'), fetch('/api/cases'), fetch('/api/info')
@@ -553,6 +559,7 @@
         const premier = scenarios[0];
         await chargerCas(premier.index, premier.cle, premier.libelle);
       }
+      if (btnAnalyser) btnAnalyser.disabled = false;
     } catch (e) {
       box.textContent = 'Le serveur local ne répond pas correctement. Rechargez la page ou vérifiez que python webapp.py est lancé.';
       box.style.display = 'block';
