@@ -49,18 +49,18 @@ ENS, IANN_A = "Ensemble (vote doux)", "IANN (article, logistic)"
 RES = RACINE / "results"
 SORTIE = RACINE / "figures" / "site"
 
-# --- Palette du site (identique à static/style.css) ---------------------------------
-FOND, PANNEAU = "#0C1015", "#11151A"
-TEXTE, TEXTE2, TEXTE3 = "#EAF0F4", "#C7D2DC", "#94A3B0"
-GRILLE, BORD, ACCENT = "#232B34", "#33404C", "#2DD4BF"
+# --- Palette du site (Cloud Cream) ---------------------------------------------------
+FOND, PANNEAU = "#F9F6EE", "#E9E1D4"
+TEXTE, TEXTE2, TEXTE3 = "#5F5A52", "#5F5A52", "#AFA28F"
+GRILLE, BORD, ACCENT = "#D7CCBB", "#AFA28F", "#AFA28F"
 COULEURS_ROC = {
-    IANN_A: "#93C5FD",
-    "T-MLP (Taguchi)": "#FCD34D",
-    ENS: "#2DD4BF",
-    "SVM RBF (réglé)": "#FDA4AF",
-    "Régression logistique (réglée)": "#86EFAC",
+    IANN_A: "#AFA28F",
+    "T-MLP (Taguchi)": "#D7CCBB",
+    ENS: "#5F5A52",
+    "SVM RBF (réglé)": "#E9E1D4",
+    "Régression logistique (réglée)": "#F9F6EE",
 }
-CMAP = LinearSegmentedColormap.from_list("wdbc_sombre", ["#111A21", "#12433F", "#0F766E", "#2DD4BF", "#99F6E4"])
+CMAP = LinearSegmentedColormap.from_list("cloud_cream", ["#F9F6EE", "#E9E1D4", "#D7CCBB", "#AFA28F", "#5F5A52"])
 
 
 def style_sombre():
@@ -190,7 +190,7 @@ def figure_rejet_imbrique():
     with plt.rc_context(style_sombre()):
         fig, ax = plt.subplots(figsize=(8, 4.4))
         ax.errorbar(tab["couverture"], tab["exactitude"], yerr=tab["exactitude_std"], fmt="o-",
-                    color=ACCENT, ecolor="#5EEAD4", capsize=4, lw=1.8)
+                    color=ACCENT, ecolor=TEXTE3, capsize=4, lw=1.8)
         for cible, l in tab.iterrows():
             au_dessus = l["exactitude"] > 98.8
             ax.annotate(f"{l['exactitude']:.2f} %\n(cible {cible:.0f} %)".replace(".", ","),
@@ -198,7 +198,7 @@ def figure_rejet_imbrique():
                         xytext=(-7, 7) if au_dessus else (7, -26), ha="right" if au_dessus else "left",
                         fontsize=10, color=TEXTE)
         ax.axhline(98.8, color=TEXTE3, ls="--", lw=1)
-        ax.text(100.8, 98.85, "article : 98,8 %\nsur 100 % des cas", fontsize=10, color="#B6C2CE")
+        ax.text(100.8, 98.85, "article : 98,8 %\nsur 100 % des cas", fontsize=10, color=TEXTE3)
         ax.set(xlim=(101, 88.5), xlabel="Part des cas traités par le modèle (%)",
                ylabel="Exactitude sur les cas traités (%)",
                title=f"Rejet : ensemble imbriqué, {n_part} partitions 399/170 (moyenne ± écart-type)")
@@ -258,7 +258,7 @@ def figure_confusion_roc():
             for i in range(2):
                 for j in range(2):
                     v = cm[i, j]
-                    couleur = "#04201D" if v > 0.72 * vmax else TEXTE
+                    couleur = FOND if v > 0.72 * vmax else TEXTE
                     ax.text(j, i, f"{v:.1f}".replace(".", ","), ha="center", va="center", color=couleur, fontsize=11)
             ax.set_xticks([0, 1], ["B prédit", "M prédit"])
             ax.set_yticks([0, 1], ["B réel", "M réel"])
