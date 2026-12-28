@@ -160,7 +160,7 @@
     wrap.append(el('div', 'caption',
       'Point de départ : ' + fmt(100 * r.base, 1) + ' % (probabilité moyenne sur les cas de référence). ' +
       'Somme des contributions : ' + (somme >= 0 ? '+' : '−') + fmt(Math.abs(somme), 1) + ' points, ce qui mène à ' +
-      fmt(100 * r.p_malin, 1) + ' %. Un groupe qui pousse vers « malin » est en rouge, vers « bénin » en bleu. ' +
+      fmt(100 * r.p_malin, 1) + ' %. Un groupe qui pousse vers « malin » est en rouge, vers « bénin » en vert. ' +
       'Survolez une ligne pour voir la variable repère.'));
     return wrap;
   }

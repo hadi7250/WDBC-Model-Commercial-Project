@@ -51,14 +51,21 @@ SORTIE = RACINE / "figures" / "site"
 
 # --- Palette du site (Cloud Cream) ---------------------------------------------------
 FOND, PANNEAU = "#F9F6EE", "#E9E1D4"
-TEXTE, TEXTE2, TEXTE3 = "#5F5A52", "#5F5A52", "#AFA28F"
+TEXTE, TEXTE2, TEXTE3 = "#5F5A52", "#5F5A52", "#5F5A52"
 GRILLE, BORD, ACCENT = "#D7CCBB", "#AFA28F", "#AFA28F"
 COULEURS_ROC = {
     IANN_A: "#AFA28F",
-    "T-MLP (Taguchi)": "#D7CCBB",
+    "T-MLP (Taguchi)": "#5F5A52",
     ENS: "#5F5A52",
-    "SVM RBF (réglé)": "#E9E1D4",
-    "Régression logistique (réglée)": "#F9F6EE",
+    "SVM RBF (réglé)": "#AFA28F",
+    "Régression logistique (réglée)": "#5F5A52",
+}
+STYLES_ROC = {
+    IANN_A: "solid",
+    "T-MLP (Taguchi)": "dashed",
+    ENS: "solid",
+    "SVM RBF (réglé)": "dotted",
+    "Régression logistique (réglée)": "dashdot",
 }
 CMAP = LinearSegmentedColormap.from_list("cloud_cream", ["#F9F6EE", "#E9E1D4", "#D7CCBB", "#AFA28F", "#5F5A52"])
 
@@ -274,7 +281,7 @@ def figure_confusion_roc():
             auc = roc_auc_score(y, oof_scores[nom])
             print(f"ROC {nom}: AUC = {auc:.4f}")
             ax.plot(fpr, tpr, label=f"{nom} (AUC = {auc:.4f})".replace(".", ","), color=couleur,
-                    lw=2.4 if nom == ENS else 1.8)
+                    linestyle=STYLES_ROC[nom], lw=2.6 if nom == ENS else 2.0)
         ax.plot([0, 1], [0, 1], ":", color=TEXTE3, lw=1)
         ax.set(xlim=(-0.01, 0.3), ylim=(0.7, 1.01), xlabel="1 - spécificité", ylabel="Sensibilité",
                title="ROC hors pli (répétition 1, zoom)")
